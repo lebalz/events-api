@@ -13,6 +13,7 @@ services:
         environment:
             - NODE_ENV=development
             - DATABASE_URL=postgresql://postgres:postgres@db:5432/events_api?schema=public
+            - TEST_DATABASE_URL=postgresql://postgres:postgres@db:5432/events_api_test?schema=public
             - PORT=3002
 
         # Runs app on the same network as the database container, allows "forwardPorts" in devcontainer.json function.

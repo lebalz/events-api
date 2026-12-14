@@ -18,6 +18,7 @@ const config = {
     '^src/(.*)\\.js$': '<rootDir>/src/$1',
     '^prisma/(.*)\\.js$': '<rootDir>/prisma/$1',
   },
+  globalSetup: '<rootDir>/tests/config/globalSetup.ts',
   setupFiles: [
     '<rootDir>/tests/config/jest.env.ts'
   ],

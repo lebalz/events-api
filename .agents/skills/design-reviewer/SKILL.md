@@ -100,8 +100,6 @@ Run the review in a fresh context, as a subagent, not in the context that wrote 
 
 Point to files and call sites for every finding. Do not claim a parallel model or a missing test without having searched for it. Separate verified defects from plausible risks.
 
-If the reviewer runs tests, it must use the test database: they wipe the database in `DATABASE_URL` (see [`testing`](../testing/SKILL.md)).
-
 The main agent then implements the findings to fix, following [`code-style`](../code-style/SKILL.md) and [`testing`](../testing/SKILL.md), and reruns validation.
 
 ## Report

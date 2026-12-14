@@ -1,28 +1,24 @@
 ---
 name: testing
-description: How to write and run the tests of the Events API. Use for every code change (feature, bug fix, refactoring, migration), since each one needs a test, and before running any test command, since the tests wipe the configured database.
+description: How to write and run the tests of the Events API. Use for every code change (feature, bug fix, refactoring, migration), since each one needs a test.
 ---
 
 # Testing
 
 Every code change comes with a test in the same change. The tests run with Jest against a real PostgreSQL database.
 
-## Run the tests safely
-
-**After each test, all records of the database in `DATABASE_URL` are deleted** (`tests/config/db-cleaner.ts`). In the dev container this variable points to the development database. Set it to the test database in each command; see "Protect the development database" in [`AGENTS.md`](../../../AGENTS.md) for the setup.
+## Run the tests
 
 ```bash
-export TEST_DB="postgresql://postgres:postgres@localhost:5432/events_api_test?schema=public"
-
 # a single file
-DATABASE_URL="$TEST_DB" yarn unit tests/unit/__tests__/semesters.test.ts
-DATABASE_URL="$TEST_DB" yarn integration tests/integration/semester.spec.ts
+yarn unit tests/unit/__tests__/semesters.test.ts
+yarn integration tests/integration/semester.spec.ts
 # only the tests matching a name (works with `yarn integration` only)
-DATABASE_URL="$TEST_DB" yarn integration tests/integration/semester.spec.ts -t 'GET'
+yarn integration tests/integration/semester.spec.ts -t 'GET'
 ```
 
-- Shell variables may not persist between the commands of an agent: set `TEST_DB` in the same command, or write the url out.
-- After a new migration, run `DATABASE_URL="$TEST_DB" yarn prisma migrate deploy` first.
+- The tests use the database in `TEST_DATABASE_URL` and delete all its records after each test. `DATABASE_URL` is ignored. If the tests abort because the variable is missing, rebuild the dev container or add it to `.env`; do not set it to the development database.
+- The database is created and migrated before each run (`tests/config/globalSetup.ts`). An edited migration that was already applied there makes the run fail or leaves the schema outdated: drop the test database, it is created again.
 - Do not run two test commands at the same time: they share the database.
 
 ## Choose the test
@@ -111,4 +107,4 @@ describe(`PUT ${API_URL}/semesters/:id`, () => {
 
 ## Before reporting back
 
-Run `yarn typecheck --noEmit`, `yarn format:check`, and both test suites on the test database. Report which tests you added and the results, including failures.
+Run `yarn typecheck --noEmit`, `yarn format:check`, and both test suites. Report which tests you added and the results, including failures.

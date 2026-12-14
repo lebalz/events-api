@@ -58,24 +58,12 @@ Use Node.js 24.16 or newer (`engines` in `package.json`) and Yarn (classic, `yar
 - `yarn dev`: start the api with reload on changes.
 - `yarn typecheck --noEmit`: run TypeScript checks (without `--noEmit`, the output is written to `dist/`).
 - `yarn format:check` / `yarn format`: check or apply Prettier formatting.
-- `yarn unit` / `yarn integration`: run the tests. **Read the next section first.**
+- `yarn unit` / `yarn integration`: run the tests, on the separate test database.
 
-### Protect the development database
+### Databases
 
-**The tests delete all records of the database in `DATABASE_URL` after each test.** In the dev container, `DATABASE_URL` points to the development database `events_api`, so a plain `yarn test`, `yarn unit` or `yarn integration` wipes it. `dotenv -e .test.env -- …` does not help there: it does not override variables that are already set.
-
-Always set `DATABASE_URL` to the test database explicitly, in the same command:
-
-```bash
-# once: create the test database
-psql -U postgres -h localhost -c 'create database events_api_test;'
-
-export TEST_DB="postgresql://postgres:postgres@localhost:5432/events_api_test?schema=public"
-# after each new migration
-DATABASE_URL="$TEST_DB" yarn prisma migrate deploy
-DATABASE_URL="$TEST_DB" yarn unit
-DATABASE_URL="$TEST_DB" yarn integration
-```
+- `DATABASE_URL`: the development database (`events_api`), used by the api and the Prisma commands.
+- `TEST_DATABASE_URL`: the test database (`events_api_test`), set in the dev container. The tests use only this database, delete all its records after each test, and abort if the variable is not set. Pending migrations are applied before each test run. Never point it to a database with data worth keeping.
 
 Never run `yarn db:reset`, `yarn db:cleanup` or `prisma migrate reset`, and never confirm a reset proposed by `prisma migrate dev`, unless the user asked for it.
 
@@ -160,7 +148,7 @@ Run each review in a fresh context with a subagent that follows the skill; it re
 
 Only changes that do not affect the running code (documentation, comments, formatting, development tooling) need no test. If something cannot reasonably be tested, tell the user why instead of skipping it silently.
 
-A task is done when `yarn typecheck --noEmit`, `yarn format:check`, `yarn unit` and `yarn integration` pass (the tests on the test database).
+A task is done when `yarn typecheck --noEmit`, `yarn format:check`, `yarn unit` and `yarn integration` pass.
 
 ## Commit & Pull Request Guidelines
 
@@ -170,7 +158,7 @@ In pull requests, describe the behavior change, link relevant issues, and report
 
 ## Configuration & Secrets
 
-Document new environment variables in the README and in `example.env`. Keep credentials (`.env`, `.test.env`) and personal data (database dumps, exports from Untis) out of commits, tests and logs.
+Document new environment variables in the README and in `example.env`. Keep credentials (`.env`) and personal data (database dumps, exports from Untis) out of commits, tests and logs.
 
 ## Agent delegation
 
