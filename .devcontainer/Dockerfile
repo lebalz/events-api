@@ -13,3 +13,6 @@ FROM mcr.microsoft.com/devcontainers/typescript-node:24-bookworm
 
 # Pre-create Claude Code config dir (mount point for the host's ~/.claude) owned by node
 RUN mkdir -p /home/node/.claude && chown -R node:node /home/node/.claude
+
+# Pre-create the GitHub CLI config dir (mount point for the host's ~/.config/gh), otherwise ~/.config belongs to root
+RUN mkdir -p /home/node/.config/gh && chown -R node:node /home/node/.config
