@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import { Prisma } from 'prisma/generated/client.js';
 import Semesters from '../../../src/models/semester.js';
 import prisma from 'src/prisma.js';
@@ -17,7 +18,8 @@ describe('Semester', () => {
         test('find all semesters', async () => {
             const semester1 = await createSemester({});
             const semester2 = await createSemester({});
-            await expect(Semesters.all()).resolves.toEqual([semester1, semester2]);
+            const semesters = await Semesters.all();
+            expect(_.orderBy(semesters, ['id'])).toEqual(_.orderBy([semester1, semester2], ['id']));
         });
     });
     describe('find semester', () => {

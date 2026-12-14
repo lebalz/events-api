@@ -48,7 +48,8 @@ const getData = createDataExtractor<ApiEventUpdateInput>([
     'description',
     'classGroups',
     'descriptionLong',
-    'teachingAffected'
+    'teachingAffected',
+    'affectsDepartment2'
 ]);
 
 export const getCurrentDate = () => {

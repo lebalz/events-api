@@ -36,6 +36,10 @@ const i18n = {
         de: 'Unterricht betroffen?',
         fr: 'Leçons impactés?'
     },
+    affectsDepartment2: {
+        de: 'Bilingue Lehrpersonen betroffen?',
+        fr: 'Profs bilingues concerné·e·s?'
+    },
     start: {
         de: 'Start',
         fr: 'Début'
@@ -272,6 +276,7 @@ const i18n = {
         de: 'Zeit Ende',
         fr: 'Heure fin'
     },
+    // column header of the V1 import, see `importV1.ts`
     bilingueLPsAffected: {
         de: "Bilingue LP's betroffen",
         fr: 'Concerne profs des classes bilingues?'

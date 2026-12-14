@@ -231,15 +231,16 @@ describe(`DELETE ${API_URL}/event_groups/:id`, () => {
         });
         const eventNotifications = mNotification.mock.calls.slice(1).map((mc) => mc[0]);
         expect(eventNotifications.map((e) => e.message.type)).toEqual(['EVENT', 'EVENT']);
-        expect(eventNotifications.find((n) => n.message?.id === events[0].id)).toEqual({
+        const [draft1, draft2] = events.filter((e) => e.state === 'DRAFT');
+        expect(eventNotifications.find((n) => n.message?.id === draft1.id)).toEqual({
             event: IoEvent.DELETED_RECORD,
-            message: { type: 'EVENT', id: events[0].id },
+            message: { type: 'EVENT', id: draft1.id },
             to: [user.id],
             toSelf: true
         });
-        expect(eventNotifications.find((n) => n.message?.id === events[1].id)).toEqual({
+        expect(eventNotifications.find((n) => n.message?.id === draft2.id)).toEqual({
             event: IoEvent.DELETED_RECORD,
-            message: { type: 'EVENT', id: events[1].id },
+            message: { type: 'EVENT', id: draft2.id },
             to: [user.id],
             toSelf: true
         });

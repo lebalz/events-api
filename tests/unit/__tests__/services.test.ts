@@ -99,6 +99,14 @@ describe('notifications > helpers > changedProps', () => {
         expect(changes[0].oldValue).toEqual(current.start);
         expect(changes[0].value).toEqual(updated.start);
     });
+    test('getChangedProps: affectsDepartment2 changes', () => {
+        const updated = { ...current, affectsDepartment2: true } satisfies ApiEvent;
+        const changes = getChangedProps(current, updated, 'de');
+        expect(changes).toHaveLength(1);
+        expect(changes[0].name).toEqual('Bilingue Lehrpersonen betroffen?');
+        expect(changes[0].oldValue).toEqual('Nein');
+        expect(changes[0].value).toEqual('Ja');
+    });
     test('getChangedProps: exclude props', () => {
         const updated = { ...current, description: `${current.description} updated` } satisfies ApiEvent;
         const changes = getChangedProps(current, updated, 'de', ['description']);
@@ -131,12 +139,17 @@ describe('notifications > helpers > getEventProps', () => {
                     { name: translate('deletedAt', 'de'), value: '-' },
                     { name: translate('state', 'de'), value: translate('DRAFT', 'de') },
                     { name: translate('teachingAffected', 'de'), value: translate('YES', 'de') },
+                    { name: translate('affectsDepartment2', 'de'), value: translate('NO', 'de') },
                     { name: translate('audience', 'de'), value: translate('STUDENTS', 'de') },
                     { name: translate('classGroups', 'de'), value: current.classGroups }
                 ],
                 ['name']
             )
         );
+    });
+    test('getEventProps: affectsDepartment2 is translated', () => {
+        const eventProps = getEventProps({ ...current, affectsDepartment2: true }, 'fr');
+        expect(eventProps).toContainEqual({ name: 'Profs bilingues concerné·e·s?', value: 'Oui' });
     });
     test('getEventProps: excluded Props', () => {
         const eventProps = getEventProps(current, 'de', ['classGroups']);
@@ -153,6 +166,7 @@ describe('notifications > helpers > getEventProps', () => {
                     { name: translate('deletedAt', 'de'), value: '-' },
                     { name: translate('state', 'de'), value: translate('DRAFT', 'de') },
                     { name: translate('teachingAffected', 'de'), value: translate('YES', 'de') },
+                    { name: translate('affectsDepartment2', 'de'), value: translate('NO', 'de') },
                     { name: translate('audience', 'de'), value: translate('STUDENTS', 'de') }
                 ],
                 ['name']

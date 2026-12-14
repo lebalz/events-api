@@ -117,6 +117,7 @@ export const clonedProps = (
         location: event.location,
         descriptionLong: event.descriptionLong,
         teachingAffected: event.teachingAffected,
+        affectsDepartment2: event.affectsDepartment2,
         clonedFrom: clonedFromId ? { connect: { id: clonedFromId } } : undefined,
         state: EventState.DRAFT,
         linkedUsers: { connect: event.linkedUsers.map((u) => ({ id: u.id })) || [] },

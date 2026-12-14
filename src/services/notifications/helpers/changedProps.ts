@@ -12,7 +12,6 @@ const EXCLUDED_PROPS = new Set<keyof ApiEvent>([
     'jobId',
     'publishedVersionIds',
     'linkedUserIds',
-    'affectsDepartment2',
     'parentId',
     'clonedFromId',
     'departmentIds',
@@ -31,6 +30,8 @@ const getValue = (event: ApiEvent, key: keyof Event, locale: 'de' | 'fr') => {
         case 'teachingAffected':
         case 'audience':
             return translate(event[key] as any, locale);
+        case 'affectsDepartment2':
+            return translate(event[key] ? 'YES' : 'NO', locale);
         default:
             return event[key];
     }
@@ -50,7 +51,11 @@ export const getChangedProps = (
         .filter((change) => change.type === 'CHANGE')
         .map((change) => ({
             ...change,
-            name: translate(change.path[0] as i18nKey, locale)
+            name: translate(change.path[0] as i18nKey, locale),
+            ...(change.path[0] === 'affectsDepartment2' && {
+                oldValue: getValue(current, 'affectsDepartment2', locale),
+                value: getValue(updated, 'affectsDepartment2', locale)
+            })
         })) as (DifferenceChange & { name: string })[];
 };
 

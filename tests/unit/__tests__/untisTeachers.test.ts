@@ -47,7 +47,8 @@ describe('UntisTeacher', () => {
         test('returns all untisClasses', async () => {
             const teacherABC = await createUntisTeacher({ name: 'abc' });
             const teacherCDF = await createUntisTeacher({ name: 'cdf' });
-            await expect(untisTeachers.all()).resolves.toEqual([teacherABC, teacherCDF]);
+            const teachers = await untisTeachers.all();
+            expect(_.orderBy(teachers, ['name'])).toEqual([teacherABC, teacherCDF]);
         });
     });
 

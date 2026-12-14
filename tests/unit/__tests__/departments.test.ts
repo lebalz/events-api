@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import { Prisma } from 'prisma/generated/client.js';
 import Departments from '../../../src/models/department.js';
 import prisma from 'src/prisma.js';
@@ -21,8 +22,8 @@ describe('Departments', () => {
         await expect(Departments.all()).resolves.toHaveLength(0);
         const department1 = await prisma.department.create({ data: { name: 'd1' } });
         const department2 = await prisma.department.create({ data: { name: 'd2' } });
-        await expect(Departments.all()).resolves.toHaveLength(2);
-        await expect(Departments.all()).resolves.toEqual([department1, department2]);
+        const departments = await Departments.all();
+        expect(_.orderBy(departments, ['id'])).toEqual(_.orderBy([department1, department2], ['id']));
     });
     describe('update department', () => {
         test('user can not update department', async () => {

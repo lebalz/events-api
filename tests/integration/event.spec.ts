@@ -260,6 +260,51 @@ describe(`PUT ${API_URL}/events/:id`, () => {
         });
     });
 
+    it('updates affectsDepartment2 of a draft', async () => {
+        const user = await createUser({});
+        const event = await createEvent({ authorId: user.id, affectsDepartment2: false });
+
+        const result = await request(app)
+            .put(`${API_URL}/events/${event.id}`)
+            .set('authorization', JSON.stringify({ email: user.email }))
+            .send({ data: { affectsDepartment2: true } });
+
+        expect(result.statusCode).toEqual(200);
+        expect(result.body.affectsDepartment2).toBe(true);
+        const updated = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+        expect(updated.affectsDepartment2).toBe(true);
+    });
+
+    [
+        { descr: 'keeps affectsDepartment2 of the published event', data: {}, expected: true },
+        {
+            descr: 'uses the updated affectsDepartment2',
+            data: { affectsDepartment2: false },
+            expected: false
+        }
+    ].forEach(({ descr, data, expected }) => {
+        it(`creates a new version of a published event: ${descr}`, async () => {
+            const user = await createUser({});
+            const published = await createEvent({
+                authorId: user.id,
+                state: EventState.PUBLISHED,
+                affectsDepartment2: true
+            });
+
+            const result = await request(app)
+                .put(`${API_URL}/events/${published.id}`)
+                .set('authorization', JSON.stringify({ email: user.email }))
+                .send({ data: { description: 'new version', ...data } });
+
+            expect(result.statusCode).toEqual(200);
+            expect(result.body.parentId).toEqual(published.id);
+            const version = await prisma.event.findUniqueOrThrow({ where: { id: result.body.id } });
+            expect(version.affectsDepartment2).toBe(expected);
+            const unchanged = await prisma.event.findUniqueOrThrow({ where: { id: published.id } });
+            expect(unchanged.affectsDepartment2).toBe(true);
+        });
+    });
+
     /** TODO: check that only accepted attributes are updated */
 });
 
@@ -735,6 +780,19 @@ describe(`POST ${API_URL}/events/:id/clone`, () => {
             message: { type: RecordType.Event, record: prepareNotificationEvent(result.body) },
             to: user.id
         });
+    });
+
+    it('clones affectsDepartment2', async () => {
+        const user = await createUser({});
+        const event = await createEvent({ authorId: user.id, affectsDepartment2: true });
+
+        const result = await request(app)
+            .post(`${API_URL}/events/${event.id}/clone`)
+            .set('authorization', JSON.stringify({ email: user.email }));
+
+        expect(result.statusCode).toEqual(201);
+        const clone = await prisma.event.findUniqueOrThrow({ where: { id: result.body.id } });
+        expect(clone.affectsDepartment2).toBe(true);
     });
 
     it("Lets users clone other's published events", async () => {
@@ -1339,6 +1397,33 @@ describe(`POST ${API_URL}/events/change_state`, () => {
             include: { departments: true }
         });
         expect(updatedEvent?.departments).toHaveLength(1);
+    });
+
+    it('transfers affectsDepartment2 when a versioned REVIEW becomes PUBLISHED', async () => {
+        const admin = await createUser({ role: Role.ADMIN });
+        const published = await createEvent({
+            authorId: admin.id,
+            state: EventState.PUBLISHED,
+            affectsDepartment2: false
+        });
+        const review = await createEvent({
+            authorId: admin.id,
+            parentId: published.id,
+            state: EventState.REVIEW,
+            affectsDepartment2: true
+        });
+
+        const result = await request(app)
+            .post(`${API_URL}/events/change_state`)
+            .set('authorization', JSON.stringify({ email: admin.email }))
+            .send({ data: { ids: [review.id], state: EventState.PUBLISHED } });
+
+        expect(result.statusCode).toEqual(201);
+        const current = await prisma.event.findUniqueOrThrow({ where: { id: published.id } });
+        expect(current.affectsDepartment2).toBe(true);
+        // publishing swaps the contents: the previous version is now stored under the id of the review
+        const previous = await prisma.event.findUniqueOrThrow({ where: { id: review.id } });
+        expect(previous.affectsDepartment2).toBe(false);
     });
 
     describe('transitions with registration periods', () => {

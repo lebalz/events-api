@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import { Prisma } from 'prisma/generated/client.js';
 import UntisClasses from '../../../src/models/untisClass.js';
 import prisma from 'src/prisma.js';
@@ -33,7 +34,8 @@ describe('UntisClass', () => {
                 // ]
                 // }
             });
-            await expect(UntisClasses.all()).resolves.toEqual([
+            const untisClasses = await UntisClasses.all();
+            expect(_.orderBy(untisClasses, ['name'])).toEqual([
                 {
                     ...c24i,
                     lessonIds: [],
