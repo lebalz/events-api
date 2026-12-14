@@ -1,3 +1,4 @@
+import { execFileSync } from 'child_process';
 import type { Department } from 'prisma/generated/client.js';
 import { Role } from 'src/models/user.js';
 import { getNameFromEmail } from 'src/helpers/email.js';
@@ -261,6 +262,20 @@ describe('Time Helpers', () => {
         expect(getDay(new Date('2024-04-05T00:00:00Z'), 'de')).toEqual('Fr');
         expect(getDay(new Date('2024-04-06T00:00:00Z'), 'de')).toEqual('Sa');
         expect(getDay(new Date('2024-04-07T00:00:00Z'), 'de')).toEqual('So');
+    });
+    test('getDay does not depend on the timezone of the process', () => {
+        // the timezone of the jest process is fixed (TZ=UTC), so evaluate it in a separate process
+        const script = `
+            import { getDay } from './src/services/helpers/time.ts';
+            const date = new Date('2026-12-14T23:30:00Z');
+            console.log(date.getHours(), getDay(date, 'de'));
+        `;
+        const output = execFileSync(
+            process.execPath,
+            ['--import', 'tsx', '--input-type=module', '--eval', script],
+            { env: { ...process.env, TZ: 'Europe/Zurich' }, encoding: 'utf-8' }
+        );
+        expect(output.trim()).toEqual('0 Mo');
     });
 });
 

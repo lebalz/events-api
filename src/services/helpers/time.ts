@@ -36,5 +36,5 @@ export const getDateTime = (date: Date | undefined | null) => {
     return `${getDate(date)} ${getTime(date)}`;
 };
 export const getDay = (date: Date, locale: 'de' | 'fr') => {
-    return translate(DAYS[date.getDay()], locale);
+    return translate(DAYS[date.getUTCDay()], locale);
 };
