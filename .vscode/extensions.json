@@ -1,7 +1,6 @@
 {
 	"recommendations": [
 		"qufiwefefwoyn.inline-sql-syntax",
-        "dbaeumer.vscode-eslint",
         "mhutchie.git-graph",
         "Prisma.prisma"
 	]
