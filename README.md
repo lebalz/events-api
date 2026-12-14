@@ -32,6 +32,8 @@ yarn run prisma migrate dev
 | `EXPORT_DIR`          | Directory to export .xlsx files to                                                                                                                        | `./export`  |
 | `UPLOAD_DIR`          | Directory to upload excels for import                                                                                                                     | `./uploads` |
 | `SENTRY_AUTH_TOKEN`   | Auth token for uploading sourcemaps to sentry. Get it by configuring your app with `npx @sentry/wizard@latest -i sourcemaps`.                             |             |
+| `SENTRY_DSN`          | DSN of the sentry project. Errors of the web process are reported only when it is set and `NODE_ENV=production`.                                          |             |
+| `SENTRY_TRACES_SAMPLE_RATE`| Share of the requests traced by sentry, between `0` and `1`.                                                                                              | `0.1`       |
 | `APP_NAME`            | App name, used to create the cookie name for authentication.                                                                                              |             |
 | `ALLOWED_ORIGINS`     | Comma-Separated Origins whicht are allowed to fetch from the API. `ALLOWED_ORIGINS="https://events.gbsl.website,https://..."`                             |             |
 | `BETTER_AUTH_SECRET`  | `openssl rand -base64 32` generated secret.                                                                                                               |             |
@@ -264,6 +266,7 @@ dokku config:set hfr-events-api UNTIS_SECRET="XYZXZXYZ"
 dokku config:set hfr-events-api UNTIS_BASE_URL="xyz.webuntis.com"
 dokku config:set hfr-events-api EVENTS_APP_URL="https://domain.ch"
 dokku config:set events-api SENTRY_AUTH_TOKEN="..."
+dokku config:set events-api SENTRY_DSN="https://...@....ingest.sentry.io/..."
 
 dokku storage:ensure-directory hfr-events-api
 dokku storage:mount hfr-events-api /var/lib/dokku/data/storage/hfr-events-api/ical:/app/ical

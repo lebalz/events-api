@@ -1,5 +1,6 @@
 import * as Sentry from '@sentry/node';
 import Logger from './utils/logger.js';
+import { createSentryOptions } from './utils/sentryOptions.js';
 import dotenv from 'dotenv';
 dotenv.config();
 if (process.env.NODE_ENV === 'production' && process.env.SENTRY_DSN) {
@@ -16,9 +17,5 @@ if (process.env.NODE_ENV === 'production' && process.env.SENTRY_DSN) {
         Logger.error('Invalid Sentry sampling rate', samplingRate);
         samplingRate = 0.1;
     }
-    Sentry.init({
-        dsn: process.env.SENTRY_DSN,
-        tracesSampleRate: samplingRate
-    });
-    Sentry.addIntegration(Sentry.prismaIntegration());
+    Sentry.init(createSentryOptions(process.env.SENTRY_DSN, samplingRate));
 }

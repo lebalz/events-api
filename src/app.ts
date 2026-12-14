@@ -2,6 +2,7 @@ import express, { NextFunction, Request, Response } from 'express';
 import prisma from 'src/prisma.js';
 import path from 'path';
 import cors from 'cors';
+import * as Sentry from '@sentry/node';
 import morganMiddleware from './middlewares/morgan.middleware.js';
 import router from './routes/router.js';
 import routeGuard, { PUBLIC_GET_ACCESS, PUBLIC_GET_ACCESS_REGEX, createAccessRules } from './auth/guard.js';
@@ -200,6 +201,9 @@ export const configure = (_app: typeof app) => {
         routeGuard(AccessRules), // route guard middleware
         router // the router with all the routes
     );
+    // must be registered before the `errorHandler`, which does not pass the errors on.
+    // Reports nothing unless sentry is initialized, see `instrumentation.ts`
+    Sentry.setupExpressErrorHandler(_app);
     _app.use(errorHandler);
 };
 

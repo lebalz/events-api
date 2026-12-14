@@ -42,6 +42,7 @@ Compare the change against this table, not against memory. A concern listed here
 | Mails | one function per occasion, recipients determined in `notifyUsers.ts`, sent with `sendMail` | `src/services/notifications/` | — |
 | Translations (mails, ics) | `translate(key, locale)` with German and French | `src/services/helpers/i18n.ts` | error messages and logs are not translated |
 | Logging | `Logger` (winston) | `src/utils/logger.ts` | pre-existing `console.*` calls: replace them when touched; scripts in `bin/` |
+| Error reporting | Sentry, initialized in `src/instrumentation.ts` (loaded with `--import`), with the options that keep credentials and personal data out; its express handler is registered in `configure` before the `errorHandler` | `src/instrumentation.ts`, `src/utils/sentryOptions.ts`, `src/app.ts` | the worker does not report errors |
 | Collection helpers | native methods, otherwise `lodash` | — | `es-toolkit` is installed but not used in `src/`: migrating is an owner decision, do not mix both |
 | Tests | Jest on a real database with factories; unit tests for models and services, integration tests for routes | `tests/`, see the [`testing`](../testing/SKILL.md) skill | — |
 
