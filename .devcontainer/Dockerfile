@@ -10,3 +10,6 @@ FROM mcr.microsoft.com/devcontainers/typescript-node:24-bookworm
 
 # [Optional] Uncomment if you want to install more global node modules
 # RUN su node -c "npm install -g <your-package-list-here>"
+
+# Pre-create Claude Code config dir (mount point for the host's ~/.claude) owned by node
+RUN mkdir -p /home/node/.claude && chown -R node:node /home/node/.claude

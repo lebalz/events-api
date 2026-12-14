@@ -12,11 +12,22 @@
 			"version": "17"
 		},
 		"ghcr.io/code-fabrik/features/dokku-cli:latest": {},
-	    "ghcr.io/georglauterbach/dev-container-features/cache-vscode-extensions:0": {}
+		"ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {},
+		"ghcr.io/georglauterbach/dev-container-features/cache-vscode-extensions:0": {}
 	},
 	// Use 'forwardPorts' to make a list of ports inside the container available locally.
 	// This can be used to network with other containers or with the host.
 	"forwardPorts": [3002, 5432],
+	// Runs on the host: the bind mount below fails if ~/.claude does not exist.
+	// Without an existing login, just run `claude` in the container and log in there.
+	"initializeCommand": "mkdir -p \"$HOME/.claude\"",
+	// Share the host's Claude Code login and config with the container.
+	"mounts": [
+		"source=${localEnv:HOME}/.claude,target=/home/node/.claude,type=bind"
+	],
+	"containerEnv": {
+		"CLAUDE_CONFIG_DIR": "/home/node/.claude"
+	},
 	// Use 'postCreateCommand' to run commands after the container is created.
 	"postCreateCommand": "yarn install",
 	// Configure tool-specific properties.
@@ -27,7 +38,6 @@
 				"mhutchie.git-graph",
 				"dbaeumer.vscode-eslint",
 				"motivesoft.vscode-uuid-generator",
-		        "dbaeumer.vscode-eslint",
 				"esbenp.prettier-vscode",
 				"ms-ossdata.vscode-pgsql",
 				"GitHub.copilot",
