@@ -718,19 +718,19 @@ describe('cloneEvent', () => {
         });
 
         const clone = await Events.cloneModel(reto, event.id);
-        expect(clone).toEqual(
-            prepareEvent({
+        expect({ ...clone, departmentIds: clone.departmentIds.sort() }).toEqual({
+            ...prepareEvent({
                 ...event,
                 id: expect.not.stringMatching(event.id),
                 clonedFromId: event.id,
                 authorId: reto.id,
                 state: EventState.DRAFT,
                 cloned: true,
-                departments: [dep1, dep2],
                 createdAt: expect.any(Date),
                 updatedAt: expect.any(Date)
-            })
-        );
+            }),
+            departmentIds: [dep1.id, dep2.id].sort()
+        });
     });
     test('clone Event with linked users', async () => {
         const reto = await await createUser({ id: '3535b2ee-806f-425c-a4f5-394d8b16f6f9' });
@@ -747,19 +747,19 @@ describe('cloneEvent', () => {
         });
 
         const clone = await Events.cloneModel(reto, event.id);
-        expect(clone).toEqual(
-            prepareEvent({
+        expect({ ...clone, linkedUserIds: clone.linkedUserIds.sort() }).toEqual({
+            ...prepareEvent({
                 ...event,
                 id: expect.not.stringMatching(event.id),
                 clonedFromId: event.id,
                 authorId: reto.id,
                 state: EventState.DRAFT,
                 cloned: true,
-                linkedUsers: [reto, maria],
                 createdAt: expect.any(Date),
                 updatedAt: expect.any(Date)
-            })
-        );
+            }),
+            linkedUserIds: [reto.id, maria.id].sort()
+        });
     });
 });
 

@@ -61,14 +61,13 @@ describe(`GET ${API_URL}/untis/teachers/:id`, () => {
     });
     it("returns teacher and it's lessons", async () => {
         const user = await prisma.user.create({ data: generateUser({}) });
-        const teachers = await prisma.untisTeacher.findMany();
-        expect(teachers.length).toEqual(5);
+        const teacher = await prisma.untisTeacher.findUniqueOrThrow({ where: { id: 1 } });
         const result = await request(app)
-            .get(`${API_URL}/untis/teachers/${teachers[0].id}`)
+            .get(`${API_URL}/untis/teachers/${teacher.id}`)
             .set('authorization', JSON.stringify({ email: user.email }));
         expect(result.statusCode).toEqual(200);
         expect(result.body).toEqual({
-            ...teachers[0],
+            ...teacher,
             hasUser: false,
             lessons: expect.any(Array)
         });
