@@ -1,7 +1,6 @@
 import app, { configure } from './app.js';
 import { initialize as initializeSocketIo } from './socketIoServer.js';
 import http from 'http';
-import * as Sentry from '@sentry/node';
 import Logger from './utils/logger.js';
 import dotenv from 'dotenv';
 dotenv.config();
@@ -12,10 +11,6 @@ const server = http.createServer(app);
 initializeSocketIo(server);
 
 configure(app);
-
-if (process.env.NODE_ENV === 'production' && process.env.SENTRY_DSN) {
-    Sentry.setupExpressErrorHandler(app);
-}
 
 server.listen(PORT || 3002, () => {
     Logger.info(`application is running at: http://localhost:${PORT}`);
