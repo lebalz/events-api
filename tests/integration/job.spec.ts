@@ -67,6 +67,25 @@ describe(`GET ${API_URL}/jobs`, () => {
         );
         expect(mNotification).toHaveBeenCalledTimes(0);
     });
+
+    it('returns the sync jobs of all users to admins, but not their import jobs', async () => {
+        const admin = await prisma.user.create({ data: generateUser({ role: Role.ADMIN }) });
+        const other = await prisma.user.create({ data: generateUser({ role: Role.ADMIN }) });
+        const semester = await prisma.semester.create({ data: generateSemester() });
+        const ownJob = await prisma.job.create({ data: generateImportJob({ userId: admin.id }) });
+        const othersSyncJob = await prisma.job.create({
+            data: generateSyncJob({ userId: other.id, semesterId: semester.id })
+        });
+        await prisma.job.create({ data: generateImportJob({ userId: other.id }) });
+
+        const result = await request(app)
+            .get(`${API_URL}/jobs`)
+            .set('authorization', JSON.stringify({ email: admin.email }));
+
+        expect(result.statusCode).toEqual(200);
+        expect(result.body.map((job: Job) => job.id).sort()).toEqual([ownJob.id, othersSyncJob.id].sort());
+        expect(mNotification).toHaveBeenCalledTimes(0);
+    });
 });
 
 describe(`GET ${API_URL}/jobs/:id`, () => {
@@ -196,6 +215,32 @@ describe(`PUT ${API_URL}/jobs/:id`, () => {
             event: IoEvent.CHANGED_RECORD,
             message: { type: 'JOB', record: prepareRecord(result.body) },
             to: admin.id
+        });
+    });
+
+    it('notifys all admins when a sync job is updated', async () => {
+        const admin = await prisma.user.create({ data: generateUser({ role: Role.ADMIN }) });
+        const other = await prisma.user.create({ data: generateUser({ role: Role.ADMIN }) });
+        const semester = await prisma.semester.create({ data: generateSemester() });
+        const job = await prisma.job.create({
+            data: generateSyncJob({ userId: other.id, semesterId: semester.id })
+        });
+
+        const result = await request(app)
+            .put(`${API_URL}/jobs/${job.id}`)
+            .set('authorization', JSON.stringify({ email: admin.email }))
+            .send({ data: { description: 'Foo' } });
+
+        expect(result.statusCode).toEqual(200);
+        expect(result.body.description).toEqual('Foo');
+        expect(mNotification).toHaveBeenCalledTimes(1);
+        expect(mNotification.mock.calls[0][0]).toEqual({
+            event: IoEvent.CHANGED_RECORD,
+            message: expect.objectContaining({
+                type: 'JOB',
+                record: expect.objectContaining({ id: job.id })
+            }),
+            to: IoRoom.ADMIN
         });
     });
 
@@ -398,6 +443,28 @@ describe(`DELETE ${API_URL}/jobs/:id`, () => {
             event: IoEvent.DELETED_RECORD,
             message: { type: 'JOB', id: job.id },
             to: user.id
+        });
+    });
+
+    it('notifys all admins when a sync job is deleted', async () => {
+        const admin = await prisma.user.create({ data: generateUser({ role: Role.ADMIN }) });
+        const other = await prisma.user.create({ data: generateUser({ role: Role.ADMIN }) });
+        const semester = await prisma.semester.create({ data: generateSemester() });
+        const job = await prisma.job.create({
+            data: generateSyncJob({ userId: other.id, semesterId: semester.id })
+        });
+
+        const result = await request(app)
+            .delete(`${API_URL}/jobs/${job.id}`)
+            .set('authorization', JSON.stringify({ email: admin.email }));
+
+        expect(result.statusCode).toEqual(204);
+        await expect(prisma.job.findUnique({ where: { id: job.id } })).resolves.toBeNull();
+        expect(mNotification).toHaveBeenCalledTimes(1);
+        expect(mNotification.mock.calls[0][0]).toEqual({
+            event: IoEvent.DELETED_RECORD,
+            message: { type: 'JOB', id: job.id },
+            to: IoRoom.ADMIN
         });
     });
 

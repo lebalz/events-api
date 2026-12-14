@@ -1,4 +1,4 @@
-import { Event, EventState, type Job } from 'prisma/generated/client.js';
+import { Event, EventState, JobType, type Job } from 'prisma/generated/client.js';
 import { RequestHandler } from 'express';
 import { IoEvent, RecordType } from '../routes/socketEventTypes.js';
 import Jobs from '../models/job.js';
@@ -26,7 +26,10 @@ export const all: RequestHandler = async (req, res, next) => {
     }
 };
 
-const getAudience = (job: { userId: string; events: (Event | ApiEvent)[] }) => {
+const getAudience = (job: { userId: string; type: JobType; events: (Event | ApiEvent)[] }) => {
+    if (job.type === JobType.SYNC_UNTIS) {
+        return IoRoom.ADMIN;
+    }
     return job.events.some((e) => e.state === EventState.PUBLISHED)
         ? IoRoom.ALL
         : job.events.some((e) => e.state === EventState.REFUSED || e.state === EventState.REVIEW)
