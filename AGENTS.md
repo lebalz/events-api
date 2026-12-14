@@ -101,6 +101,7 @@ Never pass `req.body` to Prisma directly. Whitelist the editable fields with `cr
 ### Database migrations
 
 - Change `prisma/schema.prisma`, then create the migration with `yarn prisma migrate dev -n <name> --create-only`. Review the SQL before applying it with `yarn prisma migrate dev`. Never edit an applied migration.
+- Never use `prisma db push`: it changes the database without a migration, and the resulting drift makes `migrate dev` ask for a reset.
 - A migration must work on the production data: give new required columns a default or fill them in the migration.
 - Views: edit `prisma/view-migrations/views/<view>.sql`, then run `yarn db:migrate-view <view>`, which also recreates the dependent views configured in `migrate.config.yml`. Do not edit the generated migration. Update the `view` block in `schema.prisma` when columns change. The SQL of `view__events_departments` and `view__events_registration_periods` exists only in the migrations: add their file and config entry before changing them.
 - A column used by a view cannot be changed without recreating the view in the same deployment.
