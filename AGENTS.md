@@ -51,7 +51,7 @@ You're an expert in the following areas:
 
 ## Build, Test, and Development Commands
 
-Use Node.js 24.16 or newer (`engines` in `package.json`) and Yarn (classic, `yarn.lock` v1). Run commands from the repository root. See the README for the environment variables and the database setup.
+Use Node.js 24 (24.16 or newer, `engines` in `package.json`) and Yarn (classic, `yarn.lock` v1). Run commands from the repository root. See the README for the environment variables and the database setup.
 
 - `yarn install`: install dependencies.
 - `yarn prisma generate`: generate the Prisma client, after installing and after each change to `schema.prisma`.
@@ -102,7 +102,7 @@ Never pass `req.body` to Prisma directly. Whitelist the editable fields with `cr
 
 - Change `prisma/schema.prisma`, then create the migration with `yarn prisma migrate dev -n <name> --create-only`. Review the SQL before applying it with `yarn prisma migrate dev`. Never edit an applied migration.
 - A migration must work on the production data: give new required columns a default or fill them in the migration.
-- Views: edit `prisma/view-migrations/views/<view>.sql`, then run `yarn db:migrate-view <view>`, which also recreates the dependent views configured in `migrate.config.yml`. Do not edit the generated migration. Update the `view` block in `schema.prisma` when columns change.
+- Views: edit `prisma/view-migrations/views/<view>.sql`, then run `yarn db:migrate-view <view>`, which also recreates the dependent views configured in `migrate.config.yml`. Do not edit the generated migration. Update the `view` block in `schema.prisma` when columns change. The SQL of `view__events_departments` and `view__events_registration_periods` exists only in the migrations: add their file and config entry before changing them.
 - A column used by a view cannot be changed without recreating the view in the same deployment.
 
 ### Adding a record type

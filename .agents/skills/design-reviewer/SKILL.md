@@ -24,7 +24,7 @@ Compare the change against this table, not against memory. A concern listed here
 | Routes | one `router` with all routes below `API_URL`; handlers are named exports of the record's controller | `src/routes/router.ts`, `src/controllers/` | better-auth handles `/api/auth/*`; static files and `/ical` are served in `src/app.ts` |
 | Request handling | typed `RequestHandler` that calls the model, sets `res.notifications`, sends the response and passes errors to `next` | `src/controllers/` | — |
 | Records | `Object.assign(db, { … })` around the Prisma delegate with `findModel`, `createModel`, `updateModel`, `destroy`, …; the `actor` is the first argument where access depends on the user | `src/models/` | `_scaffold.example.ts` still queries Prisma in the controller: do not copy that part |
-| Api representation | `prepare<Record>` and the `Api<Record>` type; relations are exposed as ids (`departmentIds`) | `src/models/*.helpers.ts` | records without relations are returned as they are stored |
+| Api representation | `prepare<Record>` and the `Api<Record>` type; relations are exposed as ids (`departmentIds`) | `src/models/*.helpers.ts` | records without relations are returned as they are stored; `prepareRegistrationPeriod` is in `registrationPeriod.ts` |
 | Updatable fields | whitelist with `createDataExtractor` | `src/controllers/helpers.ts`, used in the models | relations are set explicitly after checking them |
 | Authentication | better-auth session in `req.user`; Socket.io with a one-time token | `src/auth.ts`, `src/app.ts`, `src/routes/socketEvents.ts` | the `authorization` header with an email, only when `NODE_ENV === 'test'` |
 | Permissions | role per route in `accessMatrix` / `PUBLIC_ROUTES`; access per record in the model, based on the `actor` | `src/routes/authConfig.ts`, `src/auth/guard.ts`, `src/models/` | pre-existing checks in the controllers (`admin.ts`, `importEvents` in `events.ts`); registration periods are protected by the access matrix only |
@@ -35,7 +35,7 @@ Compare the change against this table, not against memory. A concern listed here
 | Scheduled work | a Bree worker per file | `src/bree-runner.ts`, `src/jobs/` | — |
 | Database access | the shared `prisma` client; raw SQL only with `Prisma.sql` / tagged `$queryRaw` | `src/prisma.ts` | — |
 | Who is affected by an event | database views, queried as Prisma views | `prisma/view-migrations/views/`, `src/services/eventChecker.ts` | `eventCheckUnpersisted.ts` for events which are not stored yet |
-| Schema changes | Prisma migrations; views through `yarn db:migrate-view` | `prisma/migrations/`, `prisma/view-migrations/` | — |
+| Schema changes | Prisma migrations; views through `yarn db:migrate-view` | `prisma/migrations/`, `prisma/view-migrations/` | `view__events_departments` and `view__events_registration_periods` exist only in the migrations: add them to `view-migrations` before changing them |
 | Event dates | local wall-clock time stored as UTC, formatted with the helpers in `time.ts` | `src/services/helpers/time.ts` | `createIcs.ts` adds the timezone `Europe/Zurich` for calendars |
 | Event versions | published events are not edited: an update creates a draft child, publishing swaps the contents (`updateModel`, `setState`) | `src/models/event.ts`, `clonedProps` in `event.helpers.ts` | — |
 | Untis data | fetched only through `fetchUntis`, written by `syncUntis2DB` | `src/services/` | — |
