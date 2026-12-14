@@ -79,7 +79,6 @@ postgres=> \q
 psql -d postgres -h localhost -U events_api
 
 postgres=> CREATE DATABASE events_api;
-postgres=> CREATE DATABASE events_api_test; # for testing
 postgres=> \list
 postgres=> \c events_api
 ```
@@ -100,12 +99,6 @@ This will create a new user with the email/id set over `USER_ID`/`USER_EMAIL` or
 
 
 ## Environment
-
-Add dotenv-cli globally to run the tests local:
-
-```bash
-yarn global add dotenv-cli
-```
 
 Copy the `example.env` file to `.env` and fill in the values.
 
@@ -140,16 +133,14 @@ yarn run dev
 
 If you have troubles with npm or yarn, try to delete the `node_modules` folder and run `yarn install` again.
 
-### Setup Test DB
+### Test DB
 
-Once you created your test db, you can run the migrations with:
+The tests delete all records of their database, so they only use the database in `TEST_DATABASE_URL` and abort if it is not set. The dev container sets this variable; otherwise add it to your `.env` file.
 
-Make sure to have a `.test.env` file with the correct values.
+The database is created and migrated automatically before each test run:
 
 ```bash
-# eventually add the global yarn bin to your path
-export PATH="$(yarn global bin):$PATH"
-dotenv -e .test.env -- yarn run test:db:create
+yarn run test
 ```
 
 ### Code Coverage

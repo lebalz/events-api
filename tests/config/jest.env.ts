@@ -1,6 +1,9 @@
 import { jest } from '@jest/globals';
-import * as dotenv from 'dotenv';
 import { fetchUntis as mockFetchUntis } from '../../src/services/__mocks__/fetchUntis.js';
+import { getTestDatabaseUrl } from './globalSetup.js';
+
+// must be set before a test imports the prisma client
+process.env.DATABASE_URL = getTestDatabaseUrl();
 
 await jest.unstable_mockModule('../../src/services/fetchUntis.js', () => ({
     fetchUntis: mockFetchUntis
@@ -16,6 +19,3 @@ await jest.unstable_mockModule('../../src/socketIoServer.js', () => ({
     getIo: jest.fn(),
     initialize: jest.fn()
 }));
-
-const env = dotenv.config();
-console.log('Loaded environment variables from .test.env:', process.env.DATABASE_URL);

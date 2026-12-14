@@ -32,3 +32,6 @@ docs/prisma/**/*
 backup*.sql
 backup*.dump
 prisma/generated
+
+# Claude Code skills link (see AGENTS.md)
+.claude/skills
