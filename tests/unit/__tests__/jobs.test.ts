@@ -6,7 +6,8 @@ import { HTTP403Error, HTTP404Error } from '../../../src/utils/errors/Errors.js'
 import { createEvent } from './events.test.js';
 import Events from '../../../src/models/event.js';
 import { prepareEvent } from 'src/models/event.helpers.js';
-import { generateJob } from '../../factories/job.js';
+import { generateJob, generateSyncJob } from '../../factories/job.js';
+import { generateSemester } from '../../factories/semester.js';
 import _ from 'lodash';
 import { Role } from 'src/models/user.js';
 
@@ -63,6 +64,26 @@ describe('Jobs', () => {
         test('find all jobs returns empty when no jobs are present', async () => {
             const user = await createUser({ firstName: 'Reto' });
             await expect(Jobs.all(user)).resolves.toEqual([]);
+        });
+
+        test('admin gets own jobs and the sync jobs of all users', async () => {
+            const admin = await createUser({ role: Role.ADMIN });
+            const otherAdmin = await createUser({ role: Role.ADMIN });
+            const semester = await prisma.semester.create({ data: generateSemester() });
+            const ownImportJob = await createJob({ userId: admin.id, type: JobType.IMPORT });
+            await createJob({ userId: otherAdmin.id, type: JobType.IMPORT });
+            const ownSyncJob = await prisma.job.create({
+                data: generateSyncJob({ userId: admin.id, semesterId: semester.id })
+            });
+            const othersSyncJob = await prisma.job.create({
+                data: generateSyncJob({ userId: otherAdmin.id, semesterId: semester.id })
+            });
+
+            const jobs = await Jobs.all(admin);
+
+            expect(_.orderBy(jobs, ['id'])).toEqual(
+                _.orderBy([ownImportJob, ownSyncJob, othersSyncJob], ['id'])
+            );
         });
     });
 
