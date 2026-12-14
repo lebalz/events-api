@@ -42,7 +42,9 @@
 				"esbenp.prettier-vscode",
 				"ms-ossdata.vscode-pgsql",
 				"GitHub.copilot",
-				"GitHub.vscode-pull-request-github"
+				"GitHub.vscode-pull-request-github",
+				"Gruntfuggly.todo-tree",
+				"firsttris.vscode-jest-runner"
 			],
 			"settings": {
 				"pgsql.serverGroups": [
